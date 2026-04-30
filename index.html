@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special Page</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: Arial, sans-serif;
+  color: white;
+  text-align: center;
+}
+
+/* MATRIX BACKGROUND */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+/* COUNTDOWN */
+#countdown {
+  font-size: 100px;
+  color: hotpink;
+  position: absolute;
+  top: 40%;
+  width: 100%;
+}
+
+/* BIRTHDAY TEXT */
+#birthday {
+  display: none;
+  font-size: 40px;
+  margin-top: 100px;
+  animation: fadeIn 2s ease;
+}
+
+@keyframes fadeIn {
+  from {opacity:0;}
+  to {opacity:1;}
+}
+
+/* SLIDER */
+.slider {
+  display: none;
+  width: 80%;
+  margin: auto;
+  margin-top: 50px;
+  perspective: 1000px;
+}
+
+.slide {
+  width: 100%;
+  height: 300px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1s;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  backface-visibility: hidden;
+  border-radius: 15px;
+}
+
+.front {
+  z-index: 2;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="countdown">3</div>
+
+<div id="birthday">
+  🎉 HAPPY BIRTHDAY 🎉
+</div>
+
+<div class="slider" id="slider">
+  <div class="slide" id="slide">
+    <img src="https://i.imgur.com/1.jpg" class="front">
+    <img src="https://i.imgur.com/2.jpg" class="back">
+  </div>
+</div>
+
+<script>
+
+/* MATRIX EFFECT */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+for(let x = 0; x < columns; x++) drops[x] = 1;
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "hotpink";
+  ctx.font = fontSize + "px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+
+    if(drops[i]*fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+
+setInterval(drawMatrix, 50);
+
+/* COUNTDOWN */
+let count = 3;
+const countdownEl = document.getElementById("countdown");
+
+let timer = setInterval(()=>{
+  count--;
+  countdownEl.innerText = count;
+
+  if(count === 0){
+    clearInterval(timer);
+    countdownEl.style.display = "none";
+
+    document.getElementById("birthday").style.display = "block";
+
+    setTimeout(()=>{
+      document.getElementById("slider").style.display = "block";
+    },2000);
+  }
+},1000);
+
+/* SLIDE FLIP */
+const slide = document.getElementById("slide");
+let flipped = false;
+
+slide.addEventListener("click",()=>{
+  slide.style.transform = flipped ? "rotateY(0deg)" : "rotateY(180deg)";
+  flipped = !flipped;
+});
+
+</script>
+
+</body>
+</html>
